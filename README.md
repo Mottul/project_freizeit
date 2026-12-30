@@ -48,8 +48,11 @@ und in `data.js` `VORLAGE_VERSION` erhöhen – installierte Apps übernehmen di
 
 1. Im Repo **Settings → Pages** → *Deploy from a branch*, Branch `main`, Ordner `/ (root)`.
 2. Nach ca. 1 Minute läuft die App unter `https://<name>.github.io/project_freizeit/`.
-3. Am Handy in Chrome öffnen → Menü **⋮ → App installieren** (iPhone: Safari → Teilen →
-   *Zum Home-Bildschirm*). Einmal online öffnen, danach geht alles offline.
+3. Am Handy installieren und einmal online öffnen, danach geht alles offline:
+   - **Android:** in Chrome öffnen → Menü **⋮ → App installieren**.
+   - **iPhone/iPad:** in **Safari** öffnen → Teilen-Symbol **⬆︎** → **Zum Home-Bildschirm** →
+     *Hinzufügen*. Die installierte App hat ihren eigenen Speicher: Besuche, die vorher in Safari
+     erfasst wurden, per *Mehr → Backup exportieren/importieren* mitnehmen.
 
 Benötigt werden nur: `index.html`, `styles.css`, `orte.js`, `data.js`, `bilanz.js`, `app.js`, `sw.js`,
 `manifest.json`, `icon.svg`, `icon-maskable.svg`.

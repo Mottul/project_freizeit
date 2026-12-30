@@ -1014,6 +1014,16 @@
     installEvent = null;
     $('#s-install').hidden = true;
   });
+  // iPhone/iPad: Safari kennt kein „Installieren“-Ereignis, dort über Teilen → Zum Home-Bildschirm
+  const istIOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const istInstalliert = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  if (istInstalliert) {
+    $('#s-install-hint').textContent = 'Die App ist installiert und läuft auch offline. 🎉';
+  } else if (istIOS) {
+    $('#s-install-hint').innerHTML =
+      'Am iPhone in <strong>Safari</strong>: unten auf das Teilen-Symbol <span aria-hidden="true">⬆︎</span> tippen → <strong>„Zum Home-Bildschirm“</strong> → Hinzufügen. Danach startest du die App vom Home-Bildschirm, auch offline.';
+  }
+
   window.addEventListener('appinstalled', () => {
     $('#s-install').hidden = true;
     $('#s-install-hint').textContent = 'Die App ist installiert. 🎉';

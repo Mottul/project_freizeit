@@ -1,5 +1,5 @@
 // Version bei jeder Änderung an App-Dateien erhöhen, sonst bleibt der alte Stand im Cache.
-const CACHE = 'freizeitbilanz-v2';
+const CACHE = 'freizeitbilanz-v3';
 const ASSETS = [
   './',
   './index.html',
@@ -11,6 +11,10 @@ const ASSETS = [
   './manifest.json',
   './icon.svg',
   './icon-maskable.svg',
+  './icon-180.png',
+  './icon-192.png',
+  './icon-512.png',
+  './icon-maskable-512.png',
 ];
 
 self.addEventListener('install', (event) => {

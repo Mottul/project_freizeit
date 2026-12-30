@@ -8,7 +8,7 @@ const assert = require('node:assert/strict');
 
 const ROOT = path.join(__dirname, '..');
 const OUT = process.argv[2] || null;
-const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml' };
+const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png' };
 
 function server() {
   return new Promise((resolve) => {
@@ -193,6 +193,35 @@ function server() {
   assert.equal(await page.textContent('.brand span'), 'Freizeitbilanz');
   assert.ok(await page.evaluate(() => typeof window.FZ.berechneBilanz === 'function'));
   await ctx.setOffline(false);
+
+  // iPhone 14 (Safari-Kennung, 390 × 844): Installationshinweis für Safari, Icon als PNG
+  const iphone = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    deviceScaleFactor: 3,
+    isMobile: true,
+    hasTouch: true,
+    userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Mobile/15E148 Safari/604.1',
+  });
+  const ip = await iphone.newPage();
+  ip.on('pageerror', (e) => fehler.push('iPhone: ' + e.message));
+  await ip.goto(url);
+  await ip.click('.nav-btn[data-view="einstellungen"]');
+  assert.match(await ip.textContent('#s-install-hint'), /Zum Home-Bildschirm/);
+  const icon = await ip.evaluate(async () => {
+    const href = document.querySelector('link[rel="apple-touch-icon"]').getAttribute('href');
+    const r = await fetch(href);
+    return { href, typ: r.headers.get('content-type'), ok: r.ok };
+  });
+  assert.deepEqual(icon, { href: 'icon-180.png', typ: 'image/png', ok: true });
+  await ip.click('.nav-btn[data-view="erfassen"]');
+  await ip.fill('#f-suche', 'tivoli');
+  await ip.click('[data-ort="tivoli"]');
+  await ip.click('#f-speichern');
+  await ip.waitForSelector('#toast:not([hidden])');
+  const breit = await ip.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
+  assert.equal(breit, false);
+  if (OUT) await ip.screenshot({ path: path.join(OUT, '09-iphone.png') });
+  await iphone.close();
 
   assert.deepEqual(fehler, []);
   await browser.close();
