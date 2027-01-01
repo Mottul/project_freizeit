@@ -194,6 +194,21 @@ function server() {
   assert.ok(await page.evaluate(() => typeof window.FZ.berechneBilanz === 'function'));
   await ctx.setOffline(false);
 
+  // Service Worker: räumt beim Aktivieren nur eigene alte Caches weg, nicht die anderer Apps der Domain
+  const swCtx = await browser.newContext();
+  const swSeite = await swCtx.newPage();
+  await swSeite.goto(url + 'manifest.json'); // gleiche Herkunft, aber noch ohne Service Worker
+  await swSeite.evaluate(async () => {
+    await caches.open('andere-app-v1');
+    await caches.open('freizeitbilanz-v0');
+  });
+  await swSeite.goto(url);
+  await swSeite.waitForFunction(async () => (await navigator.serviceWorker.ready).active.state === 'activated');
+  const cacheNamen = await swSeite.evaluate(() => caches.keys());
+  assert.ok(cacheNamen.includes('andere-app-v1'), 'Cache einer anderen App wurde gelöscht');
+  assert.ok(!cacheNamen.includes('freizeitbilanz-v0'), 'eigener alter Cache blieb liegen');
+  await swCtx.close();
+
   // iPhone 14 (Safari-Kennung, 390 × 844): Installationshinweis für Safari, Icon als PNG
   const iphone = await browser.newContext({
     viewport: { width: 390, height: 844 },

@@ -36,6 +36,8 @@ description: Projektspezifische Prüfliste für Änderungen an der Freizeitbilan
 ## Service Worker
 
 - Neue Datei → `ASSETS`; jede Änderung → `CACHE`-Version hoch.
+- Alle Apps unter `*.github.io` teilen sich den Cache-Speicher: beim Aufräumen nur Caches mit eigenem
+  Präfix löschen.
 - Nur eigene Herkunft cachen, Seite „Netz zuerst“.
 
 ## Mobil-Layout

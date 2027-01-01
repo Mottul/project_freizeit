@@ -1,5 +1,7 @@
 // Version bei jeder Änderung an App-Dateien erhöhen, sonst bleibt der alte Stand im Cache.
-const CACHE = 'freizeitbilanz-v3';
+// Alle Apps unter <name>.github.io teilen sich den Cache-Speicher: nur eigene alte Versionen löschen.
+const PRAEFIX = 'freizeitbilanz-';
+const CACHE = PRAEFIX + 'v4';
 const ASSETS = [
   './',
   './index.html',
@@ -25,7 +27,7 @@ self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches
       .keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(keys.filter((k) => k.startsWith(PRAEFIX) && k !== CACHE).map((k) => caches.delete(k))))
       .then(() => self.clients.claim()),
   );
 });
